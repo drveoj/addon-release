@@ -4,24 +4,19 @@
 
 The notes are the newest entry in the project's CHANGELOG.md, and it must be
 the version in the .toc or nothing is sent. The webhook comes from the
-environment variable named in release.toml (DISCORD_WEBHOOK by default) and is
-never written into a repo: anyone holding it can post to the channel.
-
-Standard library only. `sync` copies this file and core.py into the project, and
-the release workflow runs that copy after the uploads succeed.
+DISCORD_WEBHOOK environment variable and is never written into a repo: anyone
+holding it can post to the channel. The shared release workflow runs this after
+the uploads succeed.
 """
 
 import argparse
 import json
 import os
-import sys
 import urllib.request
 
-try:
-    from . import core
-except ImportError:  # run as a copied script by the release workflow
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import core  # type: ignore[no-redef]
+from . import core
+
+WEBHOOK_ENV = "DISCORD_WEBHOOK"
 
 DISCORD_LIMIT = 2000
 DEFAULT_HEADING = "**{name} {version} - {date} is out**"
@@ -67,10 +62,9 @@ def run(dry_run: bool) -> None:
         return
     # Missing is an error. An unset secret reads as "", and a step that skipped
     # quietly would go green having announced nothing.
-    var = p.discord.get("webhook_env", "DISCORD_WEBHOOK")
-    url = os.environ.get(var, "").strip()
+    url = os.environ.get(WEBHOOK_ENV, "").strip()
     if not url:
-        core.fail("%s is not set" % var)
+        core.fail("%s is not set" % WEBHOOK_ENV)
     send(url, text, p.name + "-release")
     print("announce: posted %s %s" % (p.name, p.version()))
 

@@ -10,8 +10,7 @@ rest. Taken out of Lattice, where it started.
 pip install git+https://github.com/drveoj/addon-release
 ```
 
-The repo is private, so this uses your git credentials. For the Claude Code
-`/release` skill:
+For the Claude Code `/release` skill:
 
 ```
 /plugin marketplace add drveoj/addon-release
@@ -26,7 +25,7 @@ addon-release release --publish                      # tag, push, run the workfl
 addon-release release --github-only                  # the GitHub release only
 addon-release announce --dry-run                     # show the Discord post
 addon-release package [folder ...]                   # zip from the working tree, for a first upload by hand
-addon-release sync                                   # write the workflow and Discord script into the project
+addon-release sync                                   # write the project's release workflow
 addon-release markdown                               # regenerate CHANGELOG.md after editing the Lua notes
 ```
 
@@ -41,14 +40,16 @@ addon-release markdown                               # regenerate CHANGELOG.md a
        filename: CHANGELOG.md
        markup-type: markdown
    ```
-4. Add the secrets named under `[workflow.secrets]` to the GitHub repo.
+4. Add the repo secrets for the sites you use: `CF_API_KEY`, `WOWI_API_KEY`,
+   `WAGO_API_KEY`, and `DISCORD_WEBHOOK`.
 5. Put the site ids in the .toc: `X-Curse-Project-ID`, `X-Wago-ID`, `X-WoWI-ID`.
 
-## Why the workflow is copied, not shared
+## The workflow
 
-GitHub won't let a public repo call a reusable workflow from a private one. So
-`sync` writes the workflow, plus `core.py` and `announce.py` for the Discord
-step, into each project. Run `sync` again after updating this tool.
+`.github/workflows/release.yml` here does the packaging, uploads and Discord
+post. Each project has a short caller, written by `sync`, that runs it from
+`@main` with `secrets: inherit`, so a fix here reaches every project on its next
+release. Run `sync` again only when release.toml changes.
 
 ## Things learned the hard way
 

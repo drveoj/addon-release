@@ -1,8 +1,7 @@
 """Reading a project: release.toml, the .toc version and the notes.
 
-Standard library only, with no imports from the rest of the package: `sync`
-copies this file and announce.py into each project so the release workflow can
-run them without installing anything.
+The whole package is standard library only, so the release workflow can run it
+from a checkout without installing anything.
 """
 
 import os

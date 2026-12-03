@@ -55,14 +55,15 @@ account, and the Discord text.
 
 1. Copy `release.example.toml` from the addon-release repo to the project root
    as `release.toml`, and fill it in.
-2. Run `addon-release sync`. It writes `.github/workflows/release.yml` and, when
-   there's a `[discord]` section, `.github/addon-release/`. Commit both. Run it
-   again whenever addon-release changes.
+2. Run `addon-release sync` and commit the `.github/workflows/release.yml` it
+   writes. That file calls the shared workflow in drveoj/addon-release. Run
+   `sync` again when release.toml changes.
 3. In `.pkgmeta`, add `release.toml` to the ignore list (`.github` should
    already be on it). Also set `manual-changelog` to CHANGELOG.md, so the
    release page shows the notes rather than the git log.
-4. In the GitHub repo's settings, add the secrets named under
-   `[workflow.secrets]`. A missing secret reads as empty, and the packager
-   skips that site without failing.
+4. In the GitHub repo's settings, add the secrets for the sites in use:
+   `CF_API_KEY`, `WOWI_API_KEY`, `WAGO_API_KEY` and `DISCORD_WEBHOOK`. A
+   missing secret reads as empty, and the packager skips that site without
+   failing.
 5. Add the site ids to the .toc.
 6. Run `addon-release announce --dry-run` to see the Discord post.

@@ -1,0 +1,66 @@
+# The release workflow every project calls. `addon-release sync` writes the
+# small caller into each project; this file does the work.
+#
+# Run the caller ON THE TAG: on a branch the packager names the build from
+# `git describe` and uploads an alpha.
+#
+# Upload tokens are passed empty unless `publish` is true, and the packager
+# skips a site with no token. The caller passes its secrets with
+# `secrets: inherit`, so each project names them the same:
+#   CF_API_KEY, WOWI_API_KEY, WAGO_API_KEY, DISCORD_WEBHOOK
+name: Release (shared)
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: "Also upload to CurseForge, Wago and WoWInterface, and post to Discord"
+        type: boolean
+        default: false
+      packager_args:
+        description: "Extra BigWigsMods/packager flags"
+        type: string
+        default: ""
+      announce:
+        description: "Post the notes to Discord when publishing"
+        type: boolean
+        default: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The packager reads history for the release; a shallow clone has none.
+          fetch-depth: 0
+
+      - name: Package and release
+        uses: BigWigsMods/packager@master
+        with:
+          args: ${{ inputs.packager_args }}
+        env:
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          # The packager reads *_API_TOKEN for WoWI and Wago. A missing secret is
+          # an empty string, so a wrong name is a green run that skipped the site.
+          CF_API_KEY: ${{ inputs.publish && secrets.CF_API_KEY || '' }}
+          WOWI_API_TOKEN: ${{ inputs.publish && secrets.WOWI_API_KEY || '' }}
+          WAGO_API_TOKEN: ${{ inputs.publish && secrets.WAGO_API_KEY || '' }}
+
+      # Only after the uploads worked, and only when publishing. The tool is
+      # standard library only, so it runs from a checkout without installing.
+      - name: Fetch addon-release
+        if: ${{ inputs.publish && inputs.announce }}
+        uses: actions/checkout@v7
+        with:
+          repository: drveoj/addon-release
+          path: .addon-release
+
+      - name: Announce on Discord
+        if: ${{ inputs.publish && inputs.announce }}
+        run: python3 -m addon_release announce
+        env:
+          PYTHONPATH: .addon-release
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
