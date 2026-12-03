@@ -1,0 +1,6 @@
+{
+  "name": "addon-release",
+  "version": "1.0.0",
+  "description": "The /release steps for WoW addons that use addon-release: issue first, approved notes, bump, tag, workflow, report.",
+  "author": { "name": "DrVeoj" }
+}

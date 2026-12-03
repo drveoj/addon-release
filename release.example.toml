@@ -1,0 +1,44 @@
+# release.toml - one per addon, at the addon's root. Everything addon-release
+# needs to know about this project. Keys left out take the defaults shown.
+
+name = "MyAddon"
+toc = "MyAddon.toc"            # default: <name>.toc
+markdown = "CHANGELOG.md"      # the notes the release page and Discord use
+
+# Optional: notes the addon shows in game. When set, this Lua file is the
+# source and CHANGELOG.md is rendered from it. The anchor is the line new
+# entries go under; each entry is { version = "", date = "", lines = { ... } }.
+# [lua_notes]
+# file = "Core/Changelog.lua"
+# anchor = "A.CHANGELOG = {"
+
+[check]
+# Each must exit 0 (and print pass_text, when set) before bump or release goes on.
+commands = ["luajit Tools/harness.lua"]
+pass_text = "ALL CHECKS PASSED"
+timeout = 900
+
+[github]
+repo = "drveoj/MyAddon"
+account = "drveoj"             # gh calls use this account's token, never the active one
+branch = "main"
+
+[workflow]
+file = "release.yml"
+packager_args = ""             # extra BigWigsMods/packager flags, e.g. "-l"
+
+# Repo secret names. Defaults shown.
+[workflow.secrets]
+curseforge = "CF_API_KEY"
+wowinterface = "WOWI_API_KEY"
+wago = "WAGO_API_KEY"
+discord = "DISCORD_WEBHOOK"
+
+# Leave this section out to skip Discord. {name}, {version} and {date} are
+# filled in.
+[discord]
+webhook_env = "DISCORD_WEBHOOK"
+heading = "**{name} {version} - {date} is out**"
+footer = [
+    "Grab it from GitHub: <https://github.com/drveoj/MyAddon/releases/tag/v{version}>",
+]

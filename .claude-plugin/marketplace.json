@@ -1,0 +1,11 @@
+{
+  "name": "drveoj",
+  "owner": { "name": "DrVeoj" },
+  "plugins": [
+    {
+      "name": "addon-release",
+      "source": "./",
+      "description": "The /release steps for WoW addons that use addon-release."
+    }
+  ]
+}
