@@ -51,6 +51,11 @@ account, and the Discord text.
 6. **Report what actually happened.** List which sites show "Success!", plus
    the GitHub release link. If a site is missing from the log, say so.
 
+## If `addon-release` isn't found
+
+Install it with `uv tool install git+https://github.com/drveoj/addon-release`,
+or use `python -m addon_release` if it was installed with pip.
+
 ## Setting up a new project
 
 1. Copy `release.example.toml` from the addon-release repo to the project root

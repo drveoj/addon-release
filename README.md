@@ -6,9 +6,18 @@ rest. Taken out of Lattice, where it started.
 
 ## Install
 
+With [uv](https://docs.astral.sh/uv/), which puts `addon-release` in
+`~/.local/bin` (run `uv tool update-shell` once if that isn't on PATH):
+
 ```
-pip install git+https://github.com/drveoj/addon-release
+uv tool install git+https://github.com/drveoj/addon-release
+uv tool upgrade addon-release                     # later, for updates
+uv tool install -e path/to/addon-release          # working on the tool itself
 ```
+
+Without uv, `pipx install git+https://github.com/drveoj/addon-release` does the
+same. Plain `pip install` works, but its Scripts folder often isn't on PATH;
+`python -m addon_release` runs it either way.
 
 For the Claude Code `/release` skill:
 
