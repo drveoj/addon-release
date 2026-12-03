@@ -4,27 +4,44 @@ Version, release notes, checks, packaging, release and Discord announcements
 for WoW addons. Each addon describes itself in a `release.toml`; this does the
 rest. Taken out of Lattice, where it started.
 
-## Install
+## Setting up a new machine
 
-With [uv](https://docs.astral.sh/uv/), which puts `addon-release` in
-`~/.local/bin` (run `uv tool update-shell` once if that isn't on PATH):
+### Prerequisites
 
-```
-uv tool install git+https://github.com/drveoj/addon-release
-uv tool upgrade addon-release                     # later, for updates
-uv tool install -e path/to/addon-release          # working on the tool itself
-```
+| Tool | Why | Install |
+|---|---|---|
+| git | tagging and pushing | https://git-scm.com |
+| Python 3.11+ | the tool itself (standard library only) | https://www.python.org |
+| [uv](https://docs.astral.sh/uv/) | installs `addon-release` onto PATH | Windows: `winget install astral-sh.uv`<br>Mac/Linux: `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| [GitHub CLI](https://cli.github.com) (`gh`) | runs the release workflow | Windows: `winget install GitHub.cli`<br>Mac: `brew install gh` |
+| Your project's checks | `bump` and `release` run them first | e.g. LuaJIT on PATH for a Lua harness |
+
+### Steps
+
+1. Log gh in as the account named in each project's `[github] account`:
+   `gh auth login`. It doesn't have to be the active account; `release` asks gh
+   for that account's token by name.
+2. Install the tool:
+   ```
+   uv tool install git+https://github.com/drveoj/addon-release
+   ```
+   This puts `addon-release` in `~/.local/bin`. If the command isn't found
+   afterwards, run `uv tool update-shell` once and open a new terminal.
+3. For the Claude Code `/release` skill, run these one at a time:
+   ```
+   /plugin marketplace add drveoj/addon-release
+   /plugin install addon-release@drveoj
+   ```
+
+Updates: `uv tool upgrade addon-release`. Working on the tool itself: clone it
+and `uv tool install -e path/to/addon-release`, so edits take effect at once.
 
 Without uv, `pipx install git+https://github.com/drveoj/addon-release` does the
-same. Plain `pip install` works, but its Scripts folder often isn't on PATH;
-`python -m addon_release` runs it either way.
+same job. Plain `pip install` works too, but its Scripts folder often isn't on
+PATH; `python -m addon_release` runs it either way.
 
-For the Claude Code `/release` skill:
-
-```
-/plugin marketplace add drveoj/addon-release
-/plugin install addon-release@drveoj
-```
+The shared workflow doesn't depend on any of this: GitHub runs it from this
+repo's `main`.
 
 ## Use
 
