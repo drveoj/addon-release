@@ -38,7 +38,7 @@ READS = {
     "secret": {"list"},
     "variable": {"list", "get"},
     "cache": {"list"},
-    "auth": {"status", "token"},
+    "auth": {"status", "token", "git-credential"},
     "search": ANY, "browse": ANY, "status": ANY, "help": ANY,
     "version": ANY, "completion": ANY,
 }

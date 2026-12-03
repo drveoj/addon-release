@@ -21,6 +21,13 @@ rest. Taken out of Lattice, where it started.
 1. Log gh in as the account named in each project's `[github] account`:
    `gh auth login`. It doesn't have to be the active account; `release` asks gh
    for that account's token by name.
+   So that a plain `git push` also goes out as that account, give git a helper
+   for that account's repos (replace `ACCOUNT` both times):
+   ```
+   git config --global --add credential.https://github.com/ACCOUNT.helper ""
+   git config --global --add credential.https://github.com/ACCOUNT.helper '!f() { test "$1" = get && gh auth token -u ACCOUNT | sed s/^/password=/ && echo username=ACCOUNT; }; f'
+   ```
+   Without it git uses the active gh account, and GitHub refuses the push.
 2. Install the tool:
    ```
    uv tool install git+https://github.com/drveoj/addon-release

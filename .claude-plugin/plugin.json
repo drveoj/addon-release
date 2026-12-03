@@ -1,6 +1,6 @@
 {
   "name": "addon-release",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "The /release steps for WoW addons that use addon-release, and a guard that keeps GitHub writes on the project's own gh account.",
   "author": { "name": "DrVeoj" }
 }
