@@ -1,0 +1,17 @@
+{
+  "description": "Block GitHub writes that would go out as the wrong gh account.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project --quiet \"${CLAUDE_PLUGIN_ROOT}/hooks/gh_guard.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

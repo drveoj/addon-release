@@ -33,6 +33,14 @@ rest. Taken out of Lattice, where it started.
    /plugin install addon-release@drveoj
    ```
 
+The plugin also installs a guard hook (`hooks/gh_guard.py`, run with uv). It
+blocks a GitHub write (issue, release, workflow run, repo edit and so on) unless
+the command sets the project's account token, and it always blocks
+`gh auth switch`. The project's account comes from `[github] account` in
+release.toml, or else from a `--repo owner/...` argument or the git origin's
+owner when gh is logged in as that owner. If uv is missing the hook can't run,
+and nothing is blocked.
+
 Updates: `uv tool upgrade addon-release`. Working on the tool itself: clone it
 and `uv tool install -e path/to/addon-release`, so edits take effect at once.
 
