@@ -14,9 +14,10 @@ account, and the Discord text.
 - **Every gh call runs as the account in `[github] account`.** Start each gh
   write with `$env:GH_TOKEN = (gh auth token --user <account>);` (pwsh). Never
   run `gh auth switch`, and never post as any other account.
-  `addon-release release` does this itself. The plugin's guard hook blocks gh
-  writes that leave the token out. If it blocks a command, add the prefix; don't
-  look for a way around it.
+  `addon-release release` does this itself. The plugin's guard hook blocks any
+  gh command that isn't a known read and leaves the token out, and it blocks
+  when it can't tell the account. If it blocks a command, add the prefix or name
+  the account; don't look for a way around it.
 - **Public text needs the user's approval before it goes out.** That covers
   release notes, issue text, comments, and the Discord heading and footer.
   Write them in the user's plain voice and show them first.
