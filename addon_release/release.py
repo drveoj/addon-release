@@ -43,7 +43,8 @@ def gh_env(p: core.Project) -> dict:
 def ready(p: core.Project, version: str) -> None:
     """Refuse anything but a clean, bumped tree that hasn't been tagged yet."""
     os.chdir(p.root)
-    if sh(["git", "status", "--porcelain"]):
+    # Tracked files only: an untracked file isn't in the tag either way.
+    if sh(["git", "status", "--porcelain", "--untracked-files=no"]):
         core.fail("the working tree isn't clean; commit the bump first")
     entries = p.entries()
     if not entries or entries[0][0] != version:
@@ -77,8 +78,37 @@ def find_run(p, env, tag: str, after: float) -> str:
     core.fail("the workflow run for %s never appeared" % tag)
 
 
+def wait(p, env, run_id: str, minutes: int = 60) -> str:
+    """Poll until the run has finished and return its conclusion.
+
+    Polled rather than `gh run watch`: watch returned before the run ended,
+    with its output hidden, so nothing said why (issue #2).
+    """
+    deadline = time.time() + minutes * 60
+    while True:
+        r = json.loads(sh(["gh", "run", "view", run_id, "--repo", p.github["repo"],
+                           "--json", "status,conclusion"], env))
+        if r["status"] == "completed":
+            return r["conclusion"] or ""
+        if time.time() > deadline:
+            core.fail("the release run hasn't finished after %d minutes; see the link above" % minutes)
+        time.sleep(10)
+
+
+def fetch_log(p, env, run_id: str) -> str:
+    """The run's log. GitHub can take a moment to publish it after the run ends."""
+    args = ["gh", "run", "view", run_id, "--repo", p.github["repo"], "--log"]
+    for _ in range(12):
+        done = subprocess.run(args, capture_output=True, text=True, env=env,
+                              encoding="utf-8", errors="replace")
+        if done.returncode == 0:
+            return done.stdout
+        time.sleep(5)
+    core.fail("%s failed:\n%s" % (" ".join(args), (done.stderr or done.stdout or "").strip()))
+
+
 def report(p, env, run_id: str) -> None:
-    log = sh(["gh", "run", "view", run_id, "--repo", p.github["repo"], "--log"], env)
+    log = fetch_log(p, env, run_id)
     lines = [re.sub(r"^.*?Z ", "", ln) for ln in log.splitlines()]
     for i, ln in enumerate(lines):
         if ln.strip() == "Success!" and i and lines[i - 1].startswith("Uploading"):
@@ -114,9 +144,8 @@ def run(publish: bool, skip_check: bool) -> None:
     run_id = find_run(p, env, tag, started)
     print("  https://github.com/%s/actions/runs/%s" % (p.github["repo"], run_id))
 
-    done = subprocess.run(["gh", "run", "watch", run_id, "--repo", p.github["repo"],
-                           "--exit-status"], env=env, capture_output=True)
+    conclusion = wait(p, env, run_id)
     report(p, env, run_id)
-    if done.returncode != 0:
-        core.fail("the release run failed; see the link above")
+    if conclusion != "success":
+        core.fail("the release run ended with '%s'; see the link above" % conclusion)
     print("  done: https://github.com/%s/releases/tag/%s" % (p.github["repo"], tag))
