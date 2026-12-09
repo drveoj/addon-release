@@ -29,6 +29,10 @@ on:
         description: "Also upload to CurseForge, Wago and WoWInterface"
         type: boolean
         default: false
+      skip:
+        description: "Sites to leave out: any of curseforge, wago, wowi"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -38,6 +42,7 @@ jobs:
     uses: %s
     with:
       publish: ${{ inputs.publish }}
+      skip: ${{ inputs.skip }}
       packager_args: "%s"
       announce: %s
     secrets: inherit

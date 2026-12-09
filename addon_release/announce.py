@@ -7,6 +7,9 @@ the version in the .toc or nothing is sent. The webhook comes from the
 DISCORD_WEBHOOK environment variable and is never written into a repo: anyone
 holding it can post to the channel. The shared release workflow runs this after
 the uploads succeed.
+
+[discord.once] (version, text) replaces the heading and notes for that one
+version: a launch post, say. Any other version posts as usual.
 """
 
 import argparse
@@ -31,7 +34,15 @@ def message(p: "core.Project") -> str:
     fill = {"name": p.name, "version": version, "date": date}
     heading = p.discord.get("heading", DEFAULT_HEADING)
     footer = p.discord.get("footer", [])
-    text = "\n".join([heading.format(**fill), ""] + ["- " + ln for ln in lines]
+    body = ["- " + ln for ln in lines]
+    # A ONE-OFF POST for one version, in place of its heading and notes: a
+    # launch is release copy, not a changelog. [discord.once] names the
+    # version it belongs to, so it cannot go out again with the next one.
+    once = p.discord.get("once") or {}
+    if once.get("version") == version and once.get("text"):
+        heading = once["text"].strip()
+        body = []
+    text = "\n".join([heading.format(**fill)] + ([""] + body if body else [])
                      + ([""] + [ln.format(**fill) for ln in footer] if footer else []))
     if len(text) > DISCORD_LIMIT:
         core.fail("the post is %d characters, over Discord's %d"

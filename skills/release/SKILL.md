@@ -20,11 +20,15 @@ account, and the Discord text.
   the account; don't look for a way around it.
 - **Public text needs the user's approval before it goes out.** That covers
   release notes, issue text, comments, and the Discord heading and footer.
-  Write them in the user's plain voice and show them first.
+  Write them in the user's plain voice and show them first. A first release
+  wants release copy, not a changelog: `[discord.once]` (`version`, `text`)
+  replaces the heading and notes for that one version.
 - **Name the sites before an upload.** `--publish` goes to every site with an
   id in the .toc (X-Curse-Project-ID, X-Wago-ID, X-WoWI-ID), plus Discord when
   release.toml has `[discord]`. Say so, and use `--publish` only when the user
-  has asked to publish. Otherwise use `--github-only`.
+  has asked to publish. Otherwise use `--github-only`. `--skip curseforge`
+  (or `wago`, `wowi`; repeatable) leaves a site out, e.g. one still reviewing
+  an earlier file.
 - **Never hand-edit the version or the notes files.** `bump` writes the .toc
   and the notes together. To change the notes of a version that hasn't been
   released, edit that entry in the notes source. If that's the Lua file, run

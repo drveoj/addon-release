@@ -2,6 +2,9 @@
 
     addon-release release --publish        GitHub, CurseForge, Wago, WoWInterface, Discord
     addon-release release --github-only    the GitHub release and nothing else
+    addon-release release --publish --skip curseforge
+                                           publish, but leave a site out (one
+                                           still reviewing an earlier file)
 
 One of the two is required: an upload is public and is followed up on, so it is
 never a default. Every gh and git call runs with the token of the account in
@@ -17,12 +20,13 @@ import time
 
 from . import check, core
 
-# .toc field for each site the packager uploads to.
+# .toc field for each site the packager uploads to, and its --skip name.
 SITES = [
-    ("CurseForge", "X-Curse-Project-ID"),
-    ("Wago", "X-Wago-ID"),
-    ("WoWInterface", "X-WoWI-ID"),
+    ("CurseForge", "X-Curse-Project-ID", "curseforge"),
+    ("Wago", "X-Wago-ID", "wago"),
+    ("WoWInterface", "X-WoWI-ID", "wowi"),
 ]
+SKIP_NAMES = [s[2] for s in SITES]
 
 
 def sh(args, env=None, capture=True) -> str:
@@ -53,11 +57,11 @@ def ready(p: core.Project, version: str) -> None:
         core.fail("v%s is already tagged" % version)
 
 
-def sites(p: core.Project, publish: bool) -> list[str]:
+def sites(p: core.Project, publish: bool, skip: list[str]) -> list[str]:
     out = ["GitHub release"]
     if publish:
-        for site, field in SITES:
-            if p.toc_field(field):
+        for site, field, name in SITES:
+            if p.toc_field(field) and name not in skip:
                 out.append(site)
         if p.discord:
             out.append("Discord")
@@ -119,7 +123,10 @@ def report(p, env, run_id: str) -> None:
             print("  Discord: " + ln)
 
 
-def run(publish: bool, skip_check: bool) -> None:
+def run(publish: bool, skip_check: bool, skip: list[str] | None = None) -> None:
+    skip = skip or []
+    if skip and not publish:
+        core.fail("--skip only means something with --publish")
     p = core.load()
     version = p.version()
     tag = "v" + version
@@ -130,7 +137,7 @@ def run(publish: bool, skip_check: bool) -> None:
         if not ok:
             core.fail("a check failed, nothing was tagged:\n" + why)
 
-    print("  %s %s will go to: %s" % (p.name, version, ", ".join(sites(p, publish))))
+    print("  %s %s will go to: %s" % (p.name, version, ", ".join(sites(p, publish, skip))))
     env = gh_env(p)
     branch = p.github.get("branch", "main")
     sh(["git", "tag", tag])
@@ -140,7 +147,8 @@ def run(publish: bool, skip_check: bool) -> None:
     started = time.time()
     sh(["gh", "workflow", "run", p.workflow.get("file", "release.yml"),
         "--repo", p.github["repo"], "--ref", tag,
-        "-f", "publish=%s" % ("true" if publish else "false")], env)
+        "-f", "publish=%s" % ("true" if publish else "false")]
+       + (["-f", "skip=" + ",".join(skip)] if skip else []), env)
     run_id = find_run(p, env, tag, started)
     print("  https://github.com/%s/actions/runs/%s" % (p.github["repo"], run_id))
 

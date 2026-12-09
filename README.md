@@ -66,6 +66,7 @@ repo's `main`.
 addon-release bump --minor "New: ..." "Fixed: ..."   # runs the checks, then writes the .toc and notes
 addon-release release --publish                      # tag, push, run the workflow, report each site
 addon-release release --github-only                  # the GitHub release only
+addon-release release --publish --skip curseforge    # publish, but leave a site out
 addon-release announce --dry-run                     # show the Discord post
 addon-release package [folder ...]                   # zip from the working tree, for a first upload by hand
 addon-release sync                                   # write the project's release workflow

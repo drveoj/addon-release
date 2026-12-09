@@ -87,6 +87,8 @@ def main() -> None:
     where.add_argument("--github-only", action="store_true")
     r.add_argument("--skip-check", action="store_true",
                    help="don't rerun the checks (they ran at bump)")
+    r.add_argument("--skip", action="append", choices=release.SKIP_NAMES, default=[],
+                   help="with --publish, leave this site out (repeatable)")
 
     a = sub.add_parser("announce", help="post the newest notes to Discord")
     a.add_argument("--dry-run", action="store_true")
@@ -102,7 +104,7 @@ def main() -> None:
     if args.cmd == "bump":
         bump(args)
     elif args.cmd == "release":
-        release.run(args.publish, args.skip_check)
+        release.run(args.publish, args.skip_check, args.skip)
     elif args.cmd == "announce":
         announce.run(args.dry_run)
     elif args.cmd == "package":

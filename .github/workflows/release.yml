@@ -25,6 +25,10 @@ on:
         description: "Post the notes to Discord when publishing"
         type: boolean
         default: false
+      skip:
+        description: "Sites to leave out when publishing: any of curseforge, wago, wowi"
+        type: string
+        default: ""
 
 jobs:
   package:
@@ -45,9 +49,10 @@ jobs:
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
           # The packager reads *_API_TOKEN for WoWI and Wago. A missing secret is
           # an empty string, so a wrong name is a green run that skipped the site.
-          CF_API_KEY: ${{ inputs.publish && secrets.CF_API_KEY || '' }}
-          WOWI_API_TOKEN: ${{ inputs.publish && secrets.WOWI_API_KEY || '' }}
-          WAGO_API_TOKEN: ${{ inputs.publish && secrets.WAGO_API_KEY || '' }}
+          # A skipped site gets no token, so the packager leaves it alone.
+          CF_API_KEY: ${{ inputs.publish && !contains(inputs.skip, 'curseforge') && secrets.CF_API_KEY || '' }}
+          WOWI_API_TOKEN: ${{ inputs.publish && !contains(inputs.skip, 'wowi') && secrets.WOWI_API_KEY || '' }}
+          WAGO_API_TOKEN: ${{ inputs.publish && !contains(inputs.skip, 'wago') && secrets.WAGO_API_KEY || '' }}
 
       # Only after the uploads worked, and only when publishing. The tool is
       # standard library only, so it runs from a checkout without installing.
