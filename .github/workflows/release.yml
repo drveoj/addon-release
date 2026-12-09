@@ -29,6 +29,18 @@ on:
         description: "Sites to leave out when publishing: any of curseforge, wago, wowi"
         type: string
         default: ""
+      lfs:
+        description: "Fetch git-lfs files with the checkout"
+        type: boolean
+        default: false
+      build:
+        description: "Shell commands that build the addon before it is packaged"
+        type: string
+        default: ""
+      ship:
+        description: "Space-separated paths the build makes that git ignores, to package anyway"
+        type: string
+        default: ""
 
 jobs:
   package:
@@ -40,6 +52,24 @@ jobs:
         with:
           # The packager reads history for the release; a shallow clone has none.
           fetch-depth: 0
+          lfs: ${{ inputs.lfs }}
+
+      - name: Build
+        if: ${{ inputs.build != '' }}
+        run: ${{ inputs.build }}
+
+      # The packager copies only what git tracks, and finds the version from the
+      # tag on HEAD. So the built files are committed here, never pushed, and
+      # the tag is moved onto that commit in this checkout only.
+      - name: Track the built files
+        if: ${{ inputs.ship != '' }}
+        env:
+          SHIP: ${{ inputs.ship }}
+        run: |
+          git add -f -- $SHIP
+          git -c user.name=addon-release -c user.email=addon-release@users.noreply.github.com \
+            commit -q -m "Built files, for the packager only"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then git tag -f "$GITHUB_REF_NAME" >/dev/null; fi
 
       - name: Package and release
         uses: BigWigsMods/packager@master

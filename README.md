@@ -95,6 +95,11 @@ post. Each project has a short caller, written by `sync`, that runs it from
 `@main` with `secrets: inherit`, so a fix here reaches every project on its next
 release. Run `sync` again only when release.toml changes.
 
+An addon that is built before it is packaged sets `lfs`, `build` and `ship`
+under `[workflow]` (see `release.example.toml`). The packager copies only what
+git tracks, so the workflow commits the built files in its own checkout, never
+pushed, and moves the tag onto that commit there.
+
 ## Things learned the hard way
 
 - **Run the workflow on the tag.** On a branch the packager names the build

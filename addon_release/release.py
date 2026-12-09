@@ -50,6 +50,9 @@ def ready(p: core.Project, version: str) -> None:
     # Tracked files only: an untracked file isn't in the tag either way.
     if sh(["git", "status", "--porcelain", "--untracked-files=no"]):
         core.fail("the working tree isn't clean; commit the bump first")
+    jv = p.json_version()
+    if jv and jv != version:
+        core.fail("%s says %s and the .toc says %s" % (p.version_json.name, jv, version))
     entries = p.entries()
     if not entries or entries[0][0] != version:
         core.fail("the newest changelog entry is not %s" % version)

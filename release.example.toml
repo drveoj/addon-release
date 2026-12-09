@@ -27,6 +27,18 @@ branch = "main"
 file = "release.yml"
 packager_args = ""             # extra BigWigsMods/packager flags, e.g. "-l"
 
+# Optional, for an addon built before it is packaged (a Lattice pack: see
+# drveoj/Lattice_IFEC_Vanilla). lfs fetches git-lfs files; build runs on
+# GitHub after the checkout; ship names what the build makes that git ignores,
+# which the workflow commits in its checkout only, so the packager ships it.
+# lfs = true
+# build = ["python3 build.py"]
+# ship = ["Media/Audio"]
+
+# Optional, top level: a JSON file the .toc is generated from. bump writes the
+# version into it too, and release refuses when the two disagree.
+# version_json = "pack.json"
+
 # Repo secrets the release uses: CF_API_KEY, WOWI_API_KEY, WAGO_API_KEY and
 # DISCORD_WEBHOOK.
 

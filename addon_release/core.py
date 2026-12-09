@@ -12,7 +12,8 @@ import tomllib
 
 CONFIG = "release.toml"
 VERSION_RE = re.compile(rb"^(##\s*Version:\s*)(\S+)\s*$", re.MULTILINE)
-ENTRY_RE = re.compile(r"^## (\S+) - (\S+)\s*$")
+JSON_VERSION_RE = re.compile(rb'("version"\s*:\s*")([^"]+)(")')
+ENTRY_RE =re.compile(r"^## (\S+) - (\S+)\s*$")
 
 
 def fail(msg: str) -> None:
@@ -27,6 +28,10 @@ class Project:
         self.cfg = cfg
         self.name = cfg.get("name") or fail("release.toml has no name")
         self.toc = root / cfg.get("toc", self.name + ".toc")
+        # A JSON file the .toc is generated from (a Lattice pack's pack.json):
+        # its "version" is kept in step with the .toc's.
+        vj = cfg.get("version_json")
+        self.version_json = root / vj if vj else None
         self.markdown = root / cfg.get("markdown", "CHANGELOG.md")
         lua = cfg.get("lua_notes")
         self.lua_notes = root / lua["file"] if lua else None
@@ -40,6 +45,14 @@ class Project:
         m = VERSION_RE.search(self.toc.read_bytes())
         if not m:
             fail("no '## Version:' line in %s" % self.toc)
+        return m.group(2).decode("ascii")
+
+    def json_version(self) -> str | None:
+        if not self.version_json:
+            return None
+        m = JSON_VERSION_RE.search(self.version_json.read_bytes())
+        if not m:
+            fail('no "version" in %s' % self.version_json)
         return m.group(2).decode("ascii")
 
     def toc_field(self, key: str) -> str | None:

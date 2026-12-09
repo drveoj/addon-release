@@ -46,6 +46,14 @@ def write_toc(p: core.Project, new: str) -> None:
     if n != 1:
         core.fail("could not rewrite the version line in %s" % p.toc)
     p.toc.write_bytes(data)
+    if p.version_json:
+        # The first "version" key: pack.json's own, at the top.
+        data, n = core.JSON_VERSION_RE.subn(
+            lambda m: m.group(1) + new.encode("ascii") + m.group(3),
+            p.version_json.read_bytes(), count=1)
+        if n != 1:
+            core.fail('could not rewrite "version" in %s' % p.version_json)
+        p.version_json.write_bytes(data)
 
 
 def add_lua_entry(p: core.Project, new: str, date: str, lines: list[str]) -> None:
