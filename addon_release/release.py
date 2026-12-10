@@ -5,6 +5,8 @@
     addon-release release --publish --skip curseforge
                                            publish, but leave a site out (one
                                            still reviewing an earlier file)
+    addon-release release --publish --only wago,wowi
+                                           publish to these sites and no others
 
 One of the two is required: an upload is public and is followed up on, so it is
 never a default. Every gh and git call runs with the token of the account in
@@ -129,7 +131,7 @@ def report(p, env, run_id: str) -> None:
 def run(publish: bool, skip_check: bool, skip: list[str] | None = None) -> None:
     skip = skip or []
     if skip and not publish:
-        core.fail("--skip only means something with --publish")
+        core.fail("--skip and --only only mean something with --publish")
     p = core.load()
     version = p.version()
     tag = "v" + version

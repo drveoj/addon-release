@@ -32,6 +32,16 @@ def next_version(cur: str, part: str) -> str:
     return "%d.%d.%d" % (major, minor, build + 1)
 
 
+def site_list(text: str) -> list[str]:
+    """`curseforge,wago` for --skip and --only."""
+    names = [s.strip().lower() for s in text.split(",") if s.strip()]
+    bad = [s for s in names if s not in release.SKIP_NAMES]
+    if bad or not names:
+        raise argparse.ArgumentTypeError(
+            "%r: the sites are %s" % (text, ", ".join(release.SKIP_NAMES)))
+    return names
+
+
 def bump(args) -> None:
     p = core.load()
     # Checks first, before a byte is written: a version is a claim the build works.
@@ -87,8 +97,16 @@ def main() -> None:
     where.add_argument("--github-only", action="store_true")
     r.add_argument("--skip-check", action="store_true",
                    help="don't rerun the checks (they ran at bump)")
-    r.add_argument("--skip", action="append", choices=release.SKIP_NAMES, default=[],
-                   help="with --publish, leave this site out (repeatable)")
+    # A site still reviewing an earlier file must not get another, so a
+    # release can name the sites it leaves out, or the only ones it goes to.
+    sites = r.add_mutually_exclusive_group()
+    sites.add_argument("--skip", action="append", type=site_list, default=[],
+                       metavar="SITES",
+                       help="with --publish, leave these sites out: any of %s,"
+                            " comma-separated or repeated" % ", ".join(release.SKIP_NAMES))
+    sites.add_argument("--only", action="append", type=site_list, default=[],
+                       metavar="SITES",
+                       help="with --publish, upload to these sites and no others")
 
     a = sub.add_parser("announce", help="post the newest notes to Discord")
     a.add_argument("--dry-run", action="store_true")
@@ -104,7 +122,11 @@ def main() -> None:
     if args.cmd == "bump":
         bump(args)
     elif args.cmd == "release":
-        release.run(args.publish, args.skip_check, args.skip)
+        skip = [s for group in args.skip for s in group]
+        only = [s for group in args.only for s in group]
+        if only:
+            skip = [s for s in release.SKIP_NAMES if s not in only]
+        release.run(args.publish, args.skip_check, skip)
     elif args.cmd == "announce":
         announce.run(args.dry_run)
     elif args.cmd == "package":
