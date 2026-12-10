@@ -43,7 +43,7 @@ on:
         type: boolean
         default: false
       skip:
-        description: "Sites to leave out: any of curseforge, wago, wowi"
+        description: "Leave out: any of curseforge, wago, wowi, discord, github"
         type: string
         default: ""
 

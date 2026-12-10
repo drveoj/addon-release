@@ -26,7 +26,7 @@ on:
         type: boolean
         default: false
       skip:
-        description: "Sites to leave out when publishing: any of curseforge, wago, wowi"
+        description: "Leave out when publishing: any of curseforge, wago, wowi, discord, github"
         type: string
         default: ""
       lfs:
@@ -76,7 +76,8 @@ jobs:
         with:
           args: ${{ inputs.packager_args }}
         env:
-          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          # Left out by `release --again`: the GitHub release is already there.
+          GITHUB_OAUTH: ${{ !contains(inputs.skip, 'github') && secrets.GITHUB_TOKEN || '' }}
           # The packager reads *_API_TOKEN for WoWI and Wago. A missing secret is
           # an empty string, so a wrong name is a green run that skipped the site.
           # A skipped site gets no token, so the packager leaves it alone.
@@ -87,14 +88,14 @@ jobs:
       # Only after the uploads worked, and only when publishing. The tool is
       # standard library only, so it runs from a checkout without installing.
       - name: Fetch addon-release
-        if: ${{ inputs.publish && inputs.announce }}
+        if: ${{ inputs.publish && inputs.announce && !contains(inputs.skip, 'discord') }}
         uses: actions/checkout@v7
         with:
           repository: drveoj/addon-release
           path: .addon-release
 
       - name: Announce on Discord
-        if: ${{ inputs.publish && inputs.announce }}
+        if: ${{ inputs.publish && inputs.announce && !contains(inputs.skip, 'discord') }}
         run: python3 -m addon_release announce
         env:
           PYTHONPATH: .addon-release

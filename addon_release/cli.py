@@ -106,7 +106,12 @@ def main() -> None:
                             " comma-separated or repeated" % ", ".join(release.SKIP_NAMES))
     sites.add_argument("--only", action="append", type=site_list, default=[],
                        metavar="SITES",
-                       help="with --publish, upload to these sites and no others")
+                       help="with --publish, go to these sites and no others"
+                            " (discord included only if named)")
+    r.add_argument("--again", nargs="?", const="", default=None, metavar="VERSION",
+                   help="with --publish, run the workflow again on a version already"
+                        " tagged (default: the .toc's), e.g. for a site that was"
+                        " waiting; never posts to Discord unless --only names it")
 
     a = sub.add_parser("announce", help="post the newest notes to Discord")
     a.add_argument("--dry-run", action="store_true")
@@ -126,7 +131,7 @@ def main() -> None:
         only = [s for group in args.only for s in group]
         if only:
             skip = [s for s in release.SKIP_NAMES if s not in only]
-        release.run(args.publish, args.skip_check, skip)
+        release.run(args.publish, args.skip_check, skip, args.again, bool(only))
     elif args.cmd == "announce":
         announce.run(args.dry_run)
     elif args.cmd == "package":

@@ -27,9 +27,13 @@ account, and the Discord text.
   id in the .toc (X-Curse-Project-ID, X-Wago-ID, X-WoWI-ID), plus Discord when
   release.toml has `[discord]`. Say so, and use `--publish` only when the user
   has asked to publish. Otherwise use `--github-only`. `--skip curseforge`
-  (or `wago`, `wowi`; comma-separated or repeated) leaves sites out, e.g. one
-  still reviewing an earlier file; `--only wago,wowi` is the mirror, naming
-  the only sites to upload to.
+  (or `wago`, `wowi`, `discord`; comma-separated or repeated) leaves sites
+  out, e.g. one still reviewing an earlier file; `--only wago,wowi` is the
+  mirror, naming the only sites, and posts to Discord only if it names
+  `discord`. When the waiting site is ready, `release --publish --again --only
+  curseforge` sends it the version already released: no bump, no tag, no
+  GitHub release, no second Discord post. --again runs the workflow file as it
+  was at that tag.
 - **Never hand-edit the version or the notes files.** `bump` writes the .toc
   and the notes together. To change the notes of a version that hasn't been
   released, edit that entry in the notes source. If that's the Lua file, run
